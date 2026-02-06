@@ -1,0 +1,79 @@
+--[[
+    V3 PREMIMUM NO KEY SYSTEM
+    Tính năng: God Mode, Laser ESP, Speed, Infinite Jump
+    Hỗ trợ: Mobile & PC
+]]
+
+local LBLib = loadstring(game:HttpGet("https://raw.githubusercontent.com/7Lib/V3/main/Ui.lua"))()
+
+-- Nếu link thư viện trên lỗi, đây là bản dựng sẵn gọn nhẹ:
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 220, 0, 280)
+Main.Position = UDim2.new(0.5, -110, 0.5, -140)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Main.Active = true
+Main.Draggable = true
+
+local Corner = Instance.new("UICorner", Main)
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "V3 NO KEY - VIP"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+
+local function CreateBtn(name, pos, callback)
+    local btn = Instance.new("TextButton", Main)
+    btn.Size = UDim2.new(0.8, 0, 0, 40)
+    btn.Position = UDim2.new(0.1, 0, 0, pos)
+    btn.Text = name
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", btn)
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- 1. CHỨC NĂNG GOD MODE
+local godToggle = false
+CreateBtn("God Mode: OFF", 50, function(b)
+    godToggle = not godToggle
+    script.Parent.Text = godToggle and "God Mode: ON" or "God Mode: OFF"
+    task.spawn(function()
+        while godToggle do
+            pcall(function()
+                game.Players.LocalPlayer.Character.Humanoid.Health = 100
+            end)
+            task.wait(0.1)
+        end
+    end)
+end)
+
+-- 2. CHỨC NĂNG LASER (NHÌN XUYÊN TƯỜNG)
+local laserToggle = false
+CreateBtn("Laser ESP: OFF", 105, function()
+    laserToggle = not laserToggle
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= game.Players.LocalPlayer and p.Character then
+            if laserToggle then
+                local h = Instance.new("Highlight", p.Character)
+                h.Name = "V3_L"
+                h.FillColor = Color3.new(1, 0, 0)
+            else
+                if p.Character:FindFirstChild("V3_L") then p.Character.V3_L:Destroy() end
+            end
+        end
+    end
+end)
+
+-- 3. SPEED HACK (DÀNH CHO MOBILE/PC)
+CreateBtn("Speed +50", 160, function()
+    local char = game.Players.LocalPlayer.Character
+    if char then char.Humanoid.WalkSpeed = 50 end
+end)
+
+-- 4. NHẢY CAO (VƯỢT ĐỊA HÌNH)
+CreateBtn("High Jump", 215, function()
+    local char = game.Players.LocalPlayer.Character
+    if char then char.Humanoid.JumpPower = 100 end
+end)
